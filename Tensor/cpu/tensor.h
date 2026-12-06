@@ -24,3 +24,4 @@ Tensor* tensor_broadcast_add(const Tensor* a, const Tensor* b);
 void    tensor_print(const char* name, const Tensor* t);
 void    tensor_print_info(const char* name, const Tensor* t);
 Tensor* tensor_scale(const Tensor* a, double scalar);
+bool    tensor_compare(const Tensor* a, const Tensor* b, double tolerance = 0.0);

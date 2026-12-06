@@ -173,8 +173,28 @@ int main() {
     tensor_print_info("scalar", scalar);
     tensor_print("scalar", scalar);
 
-    // ========== 测试 6：超过 3 维只警告、不打印 ==========
-    printf("\n========== Test 6: rank-4 print (warning, no tensor output) ==========\n");
+    // ========== 测试 6：张量比较 ==========
+    printf("\n========== Test 6: tensor_compare ==========\n");
+
+    Tensor* A_clone = tensor_clone(A);
+    assert(A_clone != nullptr);
+    assert(tensor_compare(A, A_clone));          // 相同形状 + 相同数据
+    assert(tensor_compare(A, A));                // 自比较
+    assert(!tensor_compare(A, B));               // 数据不同
+    assert(!tensor_compare(A, M));               // 形状不同
+
+    A_clone->data[0] += 0.001;
+    assert(!tensor_compare(A, A_clone));         // 精确比较应为 false
+    assert(tensor_compare(A, A_clone, 0.01));    // 容差内应为 true
+
+    assert(!tensor_compare(A, nullptr));
+    assert(tensor_compare(nullptr, nullptr));
+
+    printf("tensor_compare: exact/tolerance/shape/null checks ok\n");
+    tensor_free(A_clone);
+
+    // ========== 测试 7：超过 3 维只警告、不打印 ==========
+    printf("\n========== Test 7: rank-4 print (warning, no tensor output) ==========\n");
 
     int32_t shape_4d[4] = {2, 2, 2, 2};
     Tensor* T4 = tensor_create(shape_4d, 4);

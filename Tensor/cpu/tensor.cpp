@@ -2,6 +2,7 @@
 #define TENSOR_CPP
 
 #include "tensor.h"
+#include <cmath>
 
 //Tensor constructor
 Tensor* tensor_create(int32_t* shape, int32_t ndim) {
@@ -303,6 +304,40 @@ Tensor* tensor_scale(const Tensor* a, double scalar) {
         result->data[i] = a->data[i] * scalar;
 
     return result;
+}
+
+static bool tensor_compare_recursive(const Tensor* a, const Tensor* b,
+                                     int32_t dim, size_t off_a, size_t off_b,
+                                     double tolerance) {
+    if (dim == a->ndim) {
+        return std::fabs(a->data[off_a] - b->data[off_b]) <= tolerance;
+    }
+
+    for (int32_t i = 0; i < a->shape[dim]; ++i) {
+        if (!tensor_compare_recursive(a, b, dim + 1,
+                                      off_a + (size_t)i * a->stride[dim],
+                                      off_b + (size_t)i * b->stride[dim],
+                                      tolerance)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Compare shape and logical elements. Strides may differ as long as the
+// logical layouts are equivalent. `tolerance` is an absolute tolerance.
+bool tensor_compare(const Tensor* a, const Tensor* b, double tolerance) {
+    if (a == b) return true;
+    if (!a || !b) return false;
+    if (a->ndim != b->ndim) return false;
+
+    for (int32_t i = 0; i < a->ndim; ++i) {
+        if (a->shape[i] != b->shape[i])
+            return false;
+    }
+
+    const double tol = (tolerance < 0.0) ? -tolerance : tolerance;
+    return tensor_compare_recursive(a, b, 0, 0, 0, tol);
 }
 
 #endif
