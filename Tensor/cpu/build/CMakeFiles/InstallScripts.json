@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/mnt/g/Project/OperatorLib/Tensor/cpu/build/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

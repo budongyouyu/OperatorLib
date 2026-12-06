@@ -1,0 +1,3 @@
+/mnt/g/Project/OperatorLib/Tensor/cpu/build/CMakeFiles/tensor_test.dir
+/mnt/g/Project/OperatorLib/Tensor/cpu/build/CMakeFiles/edit_cache.dir
+/mnt/g/Project/OperatorLib/Tensor/cpu/build/CMakeFiles/rebuild_cache.dir

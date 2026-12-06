@@ -1,0 +1,1 @@
+/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/tensor_test.dir/link.d CMakeFiles/tensor_test.dir/main.cpp.o CMakeFiles/tensor_test.dir/tensor.cpp.o -o tensor_test
