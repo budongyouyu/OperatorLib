@@ -197,4 +197,112 @@ Tensor* tensor_broadcast_add(const Tensor* a, const Tensor* b) {
     return result;
 }
 
+/*
+ * Tensor utilities
+ */
+
+static size_t tensor_numel(const Tensor* t) {
+    if (!t) return 0;
+
+    size_t total = 1;
+    for (int32_t i = 0; i < t->ndim; ++i)
+        total *= (size_t)t->shape[i];
+
+    return total;
+}
+
+// Recursively print one element/row/plane using the tensor's real strides.
+static void tensor_print_recursive(const Tensor* t, int32_t dim, size_t offset) {
+    if (dim == t->ndim - 1) {
+        printf("[");
+        for (int32_t i = 0; i < t->shape[dim]; ++i) {
+            if (i > 0) printf(", ");
+            printf("%g", t->data[offset + (size_t)i * t->stride[dim]]);
+        }
+        printf("]");
+        return;
+    }
+
+    printf("[");
+    for (int32_t i = 0; i < t->shape[dim]; ++i) {
+        if (i > 0) printf(", ");
+        tensor_print_recursive(t, dim + 1, offset + (size_t)i * t->stride[dim]);
+    }
+    printf("]");
+}
+
+// Print values for tensors with ndim <= 3. Higher-rank tensors are skipped
+// with a warning on stderr, so the caller gets no tensor output.
+void tensor_print(const char* name, const Tensor* t) {
+    if (!t) {
+        printf("%s: (null)\n", name ? name : "tensor");
+        return;
+    }
+
+    if (t->ndim > 3) {
+        fprintf(stderr,
+                "Warning: tensor_print only supports ndim <= 3 (got %d); nothing printed.\n",
+                t->ndim);
+        return;
+    }
+
+    printf("%s = ", name ? name : "tensor");
+
+    if (t->ndim == 0) {
+        printf("%g", t->data[0]);
+    } else {
+        tensor_print_recursive(t, 0, 0);
+    }
+
+    printf("\n");
+}
+
+// Print the Tensor struct metadata (shape/stride/data pointer/numel).
+void tensor_print_info(const char* name, const Tensor* t) {
+    if (!t) {
+        printf("%s: (null)\n", name ? name : "tensor");
+        return;
+    }
+
+    printf("%s info:\n", name ? name : "tensor");
+    printf("  ndim   = %d\n", t->ndim);
+
+    printf("  shape  = [");
+    for (int32_t i = 0; i < t->ndim; ++i) {
+        printf("%d", t->shape[i]);
+        if (i + 1 < t->ndim) printf(", ");
+    }
+    printf("]\n");
+
+    printf("  stride = [");
+    for (int32_t i = 0; i < t->ndim; ++i) {
+        printf("%d", t->stride[i]);
+        if (i + 1 < t->ndim) printf(", ");
+    }
+    printf("]\n");
+
+    printf("  data   = %p\n", (void*)t->data);
+    printf("  numel  = %zu\n", tensor_numel(t));
+}
+
+// Element-wise scalar multiplication: result = a * scalar.
+Tensor* tensor_scale(const Tensor* a, double scalar) {
+    if (!a) {
+        fprintf(stderr, "Error: tensor_scale received a null tensor.\n");
+        return nullptr;
+    }
+
+    Tensor* result = tensor_create(a->shape, a->ndim);
+    if (!result) {
+        fprintf(stderr, "Error: failed to allocate tensor for tensor_scale.\n");
+        return nullptr;
+    }
+
+    const size_t total = tensor_numel(a);
+    for (size_t i = 0; i < total; ++i)
+        result->data[i] = a->data[i] * scalar;
+
+    return result;
+}
+
 #endif

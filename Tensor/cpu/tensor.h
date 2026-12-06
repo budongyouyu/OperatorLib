@@ -19,3 +19,8 @@ void    tensor_free(Tensor* t) ;
 // Tensor addition function declaration
 Tensor* tensor_add(const Tensor* a, const Tensor* b);
 Tensor* tensor_broadcast_add(const Tensor* a, const Tensor* b);
+
+// Tensor utility function declaration
+void    tensor_print(const char* name, const Tensor* t);
+void    tensor_print_info(const char* name, const Tensor* t);
+Tensor* tensor_scale(const Tensor* a, double scalar);
